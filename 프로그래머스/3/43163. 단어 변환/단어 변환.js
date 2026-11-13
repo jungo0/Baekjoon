@@ -1,29 +1,42 @@
 function solution(begin, target, words) {
-  const visited = { [begin] : 0 };
-  const queue = [begin];
-
-  while(queue.length) {
-    const cur = queue.shift();
-    
-    if(cur === target) break;
-    
-    for(const word of words) {
-      if(isConnected(word, cur) && !visited[word]) {
-        visited[word] = visited[cur] + 1;
-        queue.push(word);
-      }
+    // target 단어가 words 안에 없으면 변환 불가능하므로 바로 0 반환
+    if (!words.includes(target)) {
+        return 0;
     }
-  }
-  return visited[target] ? visited[target] : 0;
-}
 
-const isConnected = (str1, str2) => {
-  let count = 0;
-  const len = str1.length;
-  
-  for(let i = 0; i < len; i++) {
-    if(str1[i] !== str2[i]) count++;
-  }
-  
-  return count === 1 ? true : false;
+    // BFS를 위한 큐 생성: [현재 단어, 변환 단계 수]
+    const queue = [[begin, 0]];
+    // 방문한 단어 추적용 Set
+    const visited = new Set([begin]);
+
+    // 두 단어가 딱 한 글자만 다른지 확인하는 헬퍼 함수
+    const isOneCharDiff = (word1, word2) => {
+        let diffCount = 0;
+        for (let i = 0; i < word1.length; i++) {
+            if (word1[i] !== word2[i]) {
+                diffCount++;
+            }
+            if (diffCount > 1) return false;
+        }
+        return diffCount === 1;
+    };
+
+    while (queue.length > 0) {
+        const [currentWord, steps] = queue.shift();
+
+        // 목표 단어에 도달하면 최소 단계 수 반환
+        if (currentWord === target) {
+            return steps;
+        }
+
+        // words 배열을 순회하며 이동 가능한 다음 단어 탐색
+        for (const word of words) {
+            if (!visited.has(word) && isOneCharDiff(currentWord, word)) {
+                visited.add(word);
+                queue.push([word, steps + 1]);
+            }
+        }
+    }
+
+    return 0;
 }
