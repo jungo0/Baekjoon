@@ -1,38 +1,57 @@
-function find(node, parent) {
-  if (parent[node] === node) return node;
-  return (parent[node] = find(parent[node], parent));
-}
-
-function union(nodeA, nodeB, parent) {
-  const rootA = find(nodeA, parent);
-  const rootB = find(nodeB, parent);
-
-  if (rootA !== rootB) {
-    if (rootA < rootB) parent[rootB] = rootA;
-    else parent[rootA] = rootB;
-    return true; // 성공적으로 연결됨
-  }
-  return false; // 이미 연결되어 있음
-}
-
 function solution(n, costs) {
-  const sortedCosts = [...costs].sort((a, b) => a[2] - b[2]);
-
-  const parent = Array.from({ length: n }, (_, i) => i);
-
-  let totalCost = 0;
-  let bridgeCount = 0;
-
-  for (const [a, b, cost] of sortedCosts) {
-    // 사이클이 형성되지 않는 경우에만 다리 건설
-    if (union(a, b, parent)) {
-      totalCost += cost;
-      bridgeCount++;
-
-      // 연결된 다리 수가 n - 1개가 되면 모든 섬이 연결된 것
-      if (bridgeCount === n - 1) break;
+    // 1. 인접 리스트(양방향 그래프) 생성
+    const graph = Array.from({ length: n }, () => []);
+    for (const [u, v, cost] of costs) {
+        graph[u].push([v, cost]);
+        graph[v].push([u, cost]);
     }
-  }
 
-  return totalCost;
+    // 2. 방문 체크 배열 및 변수 초기화
+    const visited = Array(n).fill(false);
+    let totalCost = 0;
+    let connectedCount = 0;
+
+    // 3. 0번 섬부터 탐색 시작
+    visited[0] = true;
+    connectedCount = 1;
+
+    // 현재 방문한 섬들과 연결된 모든 간선 후보들을 담을 배열
+    let edges = [...graph[0]];
+
+    while (connectedCount < n) {
+        // 비용이 가장 작은 간선을 선택하기 위해 정렬
+        edges.sort((a, b) => a[1] - b[1]);
+
+        let nextNode = -1;
+        let minCost = 0;
+        let targetIndex = -1;
+
+        // 아직 방문하지 않은 섬으로 향하는 가장 저렴한 간선 찾기
+        for (let i = 0; i < edges.length; i++) {
+            const [next, cost] = edges[i];
+            if (!visited[next]) {
+                nextNode = next;
+                minCost = cost;
+                targetIndex = i;
+                break;
+            }
+        }
+
+        // 사용한 간선은 후보 목록에서 제거
+        edges.splice(targetIndex, 1);
+
+        // 새로운 섬을 연결할 수 있는 경우
+        if (nextNode !== -1) {
+            visited[nextNode] = true;
+            totalCost += minCost;
+            connectedCount++;
+
+            // 새로 방문한 섬에 연결된 새로운 간선들을 후보 목록에 추가
+            for (const edge of graph[nextNode]) {
+                edges.push(edge);
+            }
+        }
+    }
+
+    return totalCost;
 }
