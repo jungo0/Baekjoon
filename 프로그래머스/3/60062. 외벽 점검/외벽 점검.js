@@ -1,45 +1,38 @@
-function solution(n, weak, dist) {
-  const flattenWeak = [...weak, ...weak.map((elem) => elem + n)];
-  const weakLen = weak.length;
-  const distLen = dist.length;
-  const visits = new Array(distLen).fill(0);
-  let answer = distLen + 1;
+function solution (n, weak, dist) {
+  dist.sort((a, b) => b - a);
 
-  if (weakLen === 1) return 1;
+  for (let i = 0; i < dist.length; i++) {
+    for (let j = 0; j < weak.length; j++) {
+      let tempWeak = weak.map((_, c) => weak[(j + c) % weak.length] + (j + c >= weak.length ? n : 0));
+      let tempDist = dist.slice(0, i + 1);
 
-  function permutation(L, arr) {
-    if (L === distLen) {
-      for (let i = 0; i < weakLen; i++) {
-        const end = i + weakLen;
-        let left = i;
-        let cnt = 0;
+      for (let k = 0; k <= i; k++) {
+        const range = tempWeak[0] + tempDist[0];
+        let rangeIn = 0;
 
-        for (let elem of arr) {
-          if (left >= end) break;
-          cnt += 1;
-          const maxDist = elem + flattenWeak[left];
-
-          while (left < end && maxDist >= flattenWeak[left]) {
-            left++;
+        for (let m = 0; m < tempWeak.length; m++) {
+          if (tempWeak[m] <= range) {
+            rangeIn++;
+          } else {
+            break;
           }
         }
+        for (let n = tempDist.length - 1; n >= 0; n--) {
+          if (tempWeak[rangeIn - 1] - tempWeak[0] <= tempDist[n] && n !== 0) {
+            tempDist.splice(n, 1);
+            break;
+          } else if (n === 0) {
+            tempDist.shift();
+          }
+        }
+        tempWeak.splice(0, rangeIn);
 
-        if (left < end) continue;
-
-        answer = Math.min(answer, cnt);
+        if (tempWeak.length === 0) {
+          return i + 1;
+        }
       }
-      return;
-    }
-
-    for (let i = 0; i < distLen; i++) {
-      if (visits[i]) continue;
-      visits[i] = 1;
-      permutation(L + 1, [...arr, dist[i]]);
-      visits[i] = 0;
     }
   }
 
-  permutation(0, []);
-
-  return answer === distLen + 1 ? -1 : answer;
+  return -1;
 }
