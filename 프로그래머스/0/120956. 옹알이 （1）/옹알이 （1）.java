@@ -1,19 +1,18 @@
 class Solution {
     public int solution(String[] babbling) {
         int answer = 0;
-        String[] pron = {"aya", "ye", "woo", "ma"};
-        
-        for(String word : babbling){
-            for(String p : pron){
-                if(word.contains(p)){
-                    word = word.replace(p, " ");
-                }
+
+        for(int i =0; i < babbling.length; i++) {
+            babbling[i] = babbling[i].replace("aya", "1");
+            babbling[i] = babbling[i].replace("woo", "1");
+            babbling[i] = babbling[i].replace("ye", "1");
+            babbling[i] = babbling[i].replace("ma", "1");
+            babbling[i] = babbling[i].replace("1", "");
+            if(babbling[i].isEmpty()) {
+                answer = answer + 1;
             }
-            
-            word = word.replace(" ", "");
-            if(word.equals("")) answer++;
         }
-        
+
         return answer;
     }
 }
